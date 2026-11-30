@@ -1,0 +1,19 @@
+# Credenciales y variables de entorno
+.env
+.env.*
+*.json
+
+# Entornos virtuales y dependencias locales
+.venv/
+__pycache__/
+*.py[cod]
+.uv/
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+Bot.py
+MenuTemplate.py
+primeraversionSheets.py
+Routes.py
+main.py

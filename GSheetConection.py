@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 import gspread
-from datetime import date 
+from datetime import date
 
 load_dotenv()
 
@@ -15,7 +15,7 @@ class FinanceSheetClient:
     def __init__(self, credentials_path: str | None = None, sheet_key: str | None = None):
         #self.credentials_path = os.getenv("GOOGLE_CREDENTIALS_PATH")
         self.sheet_key = os.getenv("GOOGLE_SHEET_KEY")
-        self.credentials_path = os.getenv("key.json") #This is for deploy on render
+        self.credentials_path = os.getenv("key") #This is for deploy on render
 
         if not self.credentials_path or not self.sheet_key:
             raise ValueError("Faltan GOOGLE_CREDENTIALS_PATH o GOOGLE_SHEET_KEY en el entorno.")

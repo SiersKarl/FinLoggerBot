@@ -60,7 +60,6 @@ def run_bvc_etl() -> str:
     # Google Sheets Upload using BVC_Sheet_Token
     #credentials_path = "/home/karlsiers/KarlCoding/FinanceLogger/Credential.json"
     credentials_path = os.getenv("Credentials.json")
-    #sheet_key = "1BxGv4hxeu1aV0xintRl_FYHHyvsGuDU8xJGNHYdPnKk"
     sheet_key = os.getenv("BVC_Sheet_Token")
 
     if not credentials_path or not sheet_key:

@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
 import gspread
-from datetime import date
+from datetime import date 
 
 load_dotenv()
 

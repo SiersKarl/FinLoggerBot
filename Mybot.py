@@ -1,10 +1,10 @@
 from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes#, CallbackQueryHandler
 import os
 import asyncio
 from dotenv import load_dotenv
 from GSheetConection import FinanceSheetClient
-from MenuTemplate import MenuTemplate
+#from MenuTemplate import MenuTemplate
 from bvc_scraper import run_bvc_etl
 
 token = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -28,7 +28,7 @@ async def log_transaction(update:Update, context: ContextTypes.DEFAULT_TYPE):
     ## Here I will put the logic to log a transaction
     raw_payload = " ".join(context.args).strip()
     type, data = raw_payload.split("|", 1)
-    
+
 
     claves = [ #Especifico las claves del diccionario OJO cerciorate que coincidan con lo que usara la conexion a la hoja.
         "fecha",
@@ -46,12 +46,12 @@ async def log_transaction(update:Update, context: ContextTypes.DEFAULT_TYPE):
     data_dict = dict(zip(claves, campos))
 
     finance_client = FinanceSheetClient()
-    
+
     if type == "I":
         type = "Income"
     elif type == "E":
         type = "Expenses"
-    
+
     finance_client.registrar_movimiento(type,data_dict)
 
     await update.message.reply_text("Transaction Logged Successfully")

@@ -8,6 +8,31 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+credentials_info_bvc = {
+    "type": os.getenv("BVC_TYPE", "service_account"),
+    "project_id": os.getenv("BVC_PROJECT_ID"),
+    "private_key_id": os.getenv("BVC_PRIVATE_KEY_ID"),
+    "private_key": os.getenv("BVC_PRIVATE_KEY"),
+    "client_email": os.getenv("BVC_CLIENT_EMAIL"),
+    "client_id": os.getenv("BVC_CLIENT_ID"),
+    "auth_uri": os.getenv("BVC_AUTH_URI", "https://accounts.google.com/o/oauth2/auth"),
+    "token_uri": os.getenv("BVC_TOKEN_URI", "https://oauth2.googleapis.com/token"),
+    "auth_provider_x509_cert_url": os.getenv(
+        "BVC_AUTH_PROVIDER_X509_CERT_URL", "https://www.googleapis.com/oauth2/v1/certs"
+    ),
+    "client_x509_cert_url": os.getenv("BVC_CLIENT_X509_CERT_URL"),
+    "universe_domain": os.getenv("BVC_UNIVERSE_DOMAIN", "googleapis.com"),
+}
+
+if not all([
+    credentials_info_bvc["project_id"],
+    credentials_info_bvc["private_key_id"],
+    credentials_info_bvc["private_key"],
+    credentials_info_bvc["client_email"],
+    credentials_info_bvc["client_id"],
+]):
+    raise ValueError("Faltan variables de entorno obligatorias de la cuenta de servicio.")
+
 def clean_numeric(value: str) -> float:
     if not value:
         return 0.0
@@ -59,14 +84,14 @@ def run_bvc_etl() -> str:
 
     # Google Sheets Upload using BVC_Sheet_Token
     #credentials_path = "/home/karlsiers/KarlCoding/FinanceLogger/Credential.json"
-    credentials_path = os.getenv("Credentials")
+    credentials_path = credentials_info_bvc
     sheet_key = os.getenv("BVC_Sheet_Token")
 
     if not credentials_path or not sheet_key:
         raise ValueError("Missing BVC_CREDENTIALS_PATH or BVC_Sheet_Token in .env")
 
     scopes = ["https://www.googleapis.com/auth/spreadsheets"]
-    creds = Credentials.from_service_account_file(credentials_path, scopes=scopes)
+    creds = Credentials.from_service_account_info(credentials_path, scopes=scopes)
     client = gspread.authorize(creds)
 
     sheet = client.open_by_key(sheet_key)

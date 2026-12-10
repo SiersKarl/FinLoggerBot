@@ -1,9 +1,10 @@
 import os
+from datetime import date
+import json
+import gspread
 from dotenv import load_dotenv
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
-import gspread
-from datetime import date
 
 load_dotenv()
 
@@ -11,17 +12,36 @@ SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
 hoy = date.today().strftime("%d-%m")
 
+
+private_key = os.getenv("GCP_PRIVATE_KEY", "")
+
+credentials_info_fin = {
+    "type": os.getenv("GCP_TYPE", "service_account"),
+    "project_id": os.getenv("GCP_PROJECT_ID"),
+    "private_key_id": os.getenv("GCP_PRIVATE_KEY_ID"),
+    "private_key": os.getenv("GCP_PRIVATE_KEY"),
+    "client_email": os.getenv("GCP_CLIENT_EMAIL"),
+    "client_id": os.getenv("GCP_CLIENT_ID"),
+    "auth_uri": os.getenv("GCP_AUTH_URI", "https://accounts.google.com/o/oauth2/auth"),
+    "token_uri": os.getenv("GCP_TOKEN_URI", "https://oauth2.googleapis.com/token"),
+    "auth_provider_x509_cert_url": os.getenv(
+        "GCP_AUTH_PROVIDER_X509_CERT_URL", "https://www.googleapis.com/oauth2/v1/certs"
+    ),
+    "client_x509_cert_url": os.getenv("GCP_CLIENT_X509_CERT_URL"),
+    "universe_domain": os.getenv("GCP_UNIVERSE_DOMAIN", "googleapis.com"),
+}
+
 class FinanceSheetClient:
-    def __init__(self, credentials_path: str | None = None, sheet_key: str | None = None):
+    def __init__(self, credentials: str | None = None, sheet_key: str | None = None):
         #self.credentials_path = os.getenv("GOOGLE_CREDENTIALS_PATH")
         self.sheet_key = os.getenv("GOOGLE_SHEET_KEY")
-        self.credentials_path = os.getenv("key") #This is for deploy on render
+        self.credentials = credentials_info_fin #This is for deploy on render
 
-        if not self.credentials_path or not self.sheet_key:
+        if not self.credentials or not self.sheet_key:
             raise ValueError("Faltan GOOGLE_CREDENTIALS_PATH o GOOGLE_SHEET_KEY en el entorno.")
 
-        self.creds = Credentials.from_service_account_file(
-            self.credentials_path, scopes=SCOPES
+        self.creds = Credentials.from_service_account_info(
+            self.credentials, scopes=SCOPES
         )
         self.client = gspread.authorize(self.creds)
         self.service = build("sheets", "v4", credentials=self.creds)
@@ -37,7 +57,7 @@ class FinanceSheetClient:
             .values()
             .get(
                 spreadsheetId=self.sheet_key,
-                range=f"'TDC'!C8",
+                range="'TDC'!C8",
                 valueRenderOption=render_option,
             )
             .execute()
@@ -57,12 +77,15 @@ class FinanceSheetClient:
         if date.strip() == "":
             date = hoy
 
-        tasa_raw = datos.get("tasa")
+        tasa_raw = datos.get("tasabcv")
         montobs = datos.get("monto_bs")
-        if montobs is None or str(montobs).strip() == "":
-            tasa_final = tasa_raw
+        if str(montobs).strip() == "": #Si no hay monto en bolivares, la tasa queda vacia.
+            tasa_final = ""
         else:
-            tasa_final = self._obtener_tasa("TDC","C8") or ""
+            if str(tasa_raw).strip() != "": #Si hay monto en bolivares, pero hay tasa especifica, entonces se toma esta tasa
+                tasa_final = tasa_raw
+            else: #en el caso que no haya tasa, entonces se toma de la casilla de la hoja
+                tasa_final = self._obtener_tasa("TDC","C8")
 
         if tipo == "Income":
             return [
@@ -144,7 +167,7 @@ if __name__ == "__main__":
     datos_ejemplo = {
         "fecha": "28/11",
         "item": "Internet",
-        "monto_bs": "60000.00",
+        "monto_bs": "15",
         "tasabcv": '',
         "monto_usd": '',
         "detail": "Test de bot",

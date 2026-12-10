@@ -31,11 +31,14 @@ credentials_info_fin = {
     "universe_domain": os.getenv("GCP_UNIVERSE_DOMAIN", "googleapis.com"),
 }
 
+credentials_info_fin["private_key"] = credentials_info_fin["private_key"].replace("\\n", "\n")
+
 class FinanceSheetClient:
     def __init__(self, credentials: str | None = None, sheet_key: str | None = None):
         #self.credentials_path = os.getenv("GOOGLE_CREDENTIALS_PATH")
         self.sheet_key = os.getenv("GOOGLE_SHEET_KEY")
         self.credentials = credentials_info_fin #This is for deploy on render
+
 
         if not self.credentials or not self.sheet_key:
             raise ValueError("Faltan GOOGLE_CREDENTIALS_PATH o GOOGLE_SHEET_KEY en el entorno.")

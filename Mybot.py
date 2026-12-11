@@ -56,16 +56,39 @@ async def log_transaction(update:Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text("Transaction Logged Successfully")
 
+# async def bvc_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+#     status_msg = await update.message.reply_text("⏳ Extracting BVC prices, please wait...")
+
+#     try:
+#         # Offload blocking Playwright & gspread calls to a background thread
+#         result_text = await asyncio.to_thread(run_bvc_etl)
+#         await status_msg.edit_text(result_text)
+#     except Exception as e:
+#         await status_msg.edit_text(f"❌ Error updating BVC prices: {e}")
+
+MAX_TELEGRAM_CHARS = 4000
+
+
 async def bvc_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if update.message is None:
+        return
+
     status_msg = await update.message.reply_text("⏳ Extracting BVC prices, please wait...")
 
     try:
         # Offload blocking Playwright & gspread calls to a background thread
         result_text = await asyncio.to_thread(run_bvc_etl)
-        await status_msg.edit_text(result_text)
+        final_text = str(result_text)[:MAX_TELEGRAM_CHARS]
     except Exception as e:
-        await status_msg.edit_text(f"❌ Error updating BVC prices: {e}")
+        final_text = f"❌ Error updating BVC prices: {e}"[:MAX_TELEGRAM_CHARS]
 
+    try:
+        await status_msg.edit_text(final_text)
+    except Exception:
+        try:
+            await update.message.reply_text(final_text)
+        except Exception:
+            pass
 
 application.add_handler(CommandHandler("Template", Template))
 application.add_handler(CommandHandler("Log", log_transaction))
